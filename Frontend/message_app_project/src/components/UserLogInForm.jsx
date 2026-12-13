@@ -1,4 +1,3 @@
-import axios from "axios";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../api";
@@ -42,21 +41,41 @@ export default function UserLogInForm({ setError }) {
     }
   }
 
-  return (
-    <div>
-      <form>
-        <div>
-          <label htmlFor="email">Email:</label>
-          <input type="email" id="email" name="email" onChange={onChangeEmail}/>
-        </div>
-        
-        <div>
-           <label htmlFor="password">Password:</label>
-          <input type="text" id="password" name="password" onChange={onChangePassword} />
-        </div>
 
-        <button onClick={onSubmit}>Sign in</button>
-      </form>
-    </div>
-  )
+  return (
+    <form onSubmit={onSubmit}>
+      <div>
+        <label htmlFor="email">Email</label>
+
+        <input
+          type="email"
+          id="email"
+          name="email"
+          placeholder="Enter your email"
+          autoComplete="email"
+          value={email}
+          onChange={onChangeEmail}
+          required
+        />
+      </div>
+
+      <div>
+        <label htmlFor="password">Password</label>
+
+        <input
+          type="password"
+          id="password"
+          name="password"
+          placeholder="Enter your password"
+          autoComplete="current-password"
+          value={password}
+          onChange={onChangePassword}
+          required
+        />
+      </div>
+
+      <button type="submit">Sign In</button>
+    </form>
+  );
+
 }

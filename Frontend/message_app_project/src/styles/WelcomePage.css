@@ -22,13 +22,19 @@
   display: flex;
   align-items: center;
   justify-content: center;
+
+  width: 100%;
+  min-width: 0;
+  margin: 0 auto;
+  padding: 0;
 }
 
 .welcome-image-section img {
   display: block;
   width: 100%;
-  max-width: 220px;
+  max-width: 180px;
   height: auto;
+  margin: 0 auto;
 }
 
 /* Welcome Card */
@@ -66,9 +72,10 @@
 .welcome-section h1 {
   margin: 0;
 
-  font-size: clamp(1.75rem, 4vw, 2.75rem);
-  line-height: 1.15;
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  line-height: 1.2;
   letter-spacing: -0.04em;
+  text-wrap: balance;
 
   color: var(--color-text);
 }
@@ -161,7 +168,7 @@
   }
 
   .welcome-image-section img {
-    max-width: 400px;
+    max-width: 300px;
   }
 
   .welcome-section {

@@ -1,82 +1,195 @@
+/* Login Layout */
 
 .login-page {
-  min-height: 70vh;
   display: flex;
-  justify-content: center;
   align-items: center;
-  background: var(--yellow-color);
-  padding: 40px;
+  justify-content: center;
+
+  width: 100%;
+  min-height: 70vh;
+  padding: 80px 16px 32px;
+  box-sizing: border-box;
 }
 
+/* Login Card */
 
 .SignInForm {
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  background: white;
-  padding: 40px 50px;                
-  width: 400px;
-  box-shadow: 0 30px 80px rgba(0,0,0,0.25);
+  gap: 24px;
+
+  width: 100%;
+  max-width: 440px;
+  padding: 32px 24px;
+  box-sizing: border-box;
+
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+
   text-align: center;
-  backdrop-filter: blur(8px);
 }
 
+/* Heading */
 
-.SignInForm h1 {
-  font-size: 3rem;
-  font-weight: 800;
-  margin-bottom: 20px;
+.login-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
+.login-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.15em;
 
+  color: var(--color-text-secondary);
+}
+
+.login-heading h1 {
+  margin: 0;
+
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+
+  color: var(--color-text);
+}
+
+.login-heading p {
+  margin: 0;
+
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+}
+
+/* Form Layout */
+
+.SignInForm form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+
+  width: 100%;
+  text-align: left;
+}
+
+.SignInForm form > div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Form Labels */
+
+.SignInForm label {
+  font-size: 0.875rem;
+  font-weight: 500;
+
+  color: var(--color-text);
+}
+
+/* Form Inputs */
 
 .SignInForm input[type="email"],
 .SignInForm input[type="text"],
 .SignInForm input[type="password"] {
   width: 100%;
-  padding: 12px 0px;
-  margin-bottom: 10px;
-  border: 1px solid black;
-  border-radius: 15px;
+  min-height: 48px;
+  padding: 12px 14px;
+  box-sizing: border-box;
+
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+
   font-size: 1rem;
-  background: white;
-  color: var(--button-dark);
-  outline: none;
-  transition: 0.2s;
+  color: var(--color-text);
+
+  transition:
+    border-color var(--transition),
+    box-shadow var(--transition);
+}
+
+.SignInForm input::placeholder {
+  color: var(--color-text-secondary);
 }
 
 .SignInForm input:focus {
-  border-color: black;
-  background-color: #ecebeb;
+  outline: none;
+  border-color: var(--color-primary-hover);
+  box-shadow: 0 0 0 3px var(--color-primary-soft);
 }
 
+/* Submit Button */
 
+.SignInForm form button {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 4px;
+
+  border-radius: var(--radius-md);
+}
+
+/* Error Message */
 
 .SignInForm .error {
-  color: #d60000;
-  background: rgba(148, 0, 0, 0.12);
-  padding: 15px;
-  border: 2px solid #d60000;
-  border-radius: 15px;
-  margin-bottom: 15px;
-  font-weight: 900;
+  margin: 0;
+  padding: 12px 16px;
+
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: var(--radius-sm);
+
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #b91c1c;
+
+  text-align: left;
 }
 
-@media (max-width: 768px) {
+/* Footer */
 
-  .login-page {
-    min-height: 100%;
-    padding: 15px;
-  }
+.login-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 
+  padding-top: 20px;
+  border-top: 1px solid var(--color-border);
+}
+
+.login-footer p {
+  margin: 0;
+
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+}
+
+.login-footer a {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.login-footer a:hover {
+  text-decoration: underline;
+}
+
+.login-footer .login-back {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+
+/* Desktop Layout */
+
+@media (min-width: 769px) {
   .SignInForm {
-    width: 100%;
-    max-width: 300px;
-    padding: 40px 70px;
+    padding: 40px;
   }
 
-  .SignInForm .error {
-    padding: 10px;
-    font-size: 0.7rem;
+  .login-heading h1 {
+    font-size: 2.5rem;
   }
 }

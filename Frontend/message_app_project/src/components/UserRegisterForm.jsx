@@ -1,89 +1,100 @@
-import axios from "axios";
+
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../api";
 
 export default function UserRegisterForm({ setError }) {
-
   const [email, setEmail] = useState("");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
 
-  const onChangeEmail = (e) => {
-    setEmail(e.target.value);
-  };
-
-  const onChangeUsername = (e) => {
-    setUsername(e.target.value);
-  };
-
-  const onChangePassword = (e) => {
-    setPassword(e.target.value);
-  };
-
   const navigate = useNavigate();
+
   const onSubmit = async (e) => {
     e.preventDefault();
+    setError("");
 
-    try{
-      // send to api for authentication verify, then give response, if status 200, display sucessfull message
-      const response = await api.post("http://localhost:3000/users/register",
+    try {
+      const response = await api.post(
+        "http://localhost:3000/users/register",
         {
-          username : username,
-          email : email,
-          password : password,
+          username,
+          email,
+          password,
         }
-        , null);
-      
+      );
 
+      if (response.data.error) {
+        const errorResults = response.data.error;
 
-      if (response.data.error){
+        if (typeof errorResults === "string") {
+          const formattedError = errorResults
+            .replace("ValidationError:", "")
+            .replace("password:", "")
+            .replace("MongooseError:", "")
+            .split(",");
 
-        let error_results = response.data.error
-
-        if (typeof error_results === "string") {
-          error_results = error_results
-          .replace("ValidationError:", "")
-          .replace("password:", "")
-          .replace("MongooseError:", "")
-          .split(",");
-
-          console.log(error_results);
-          setError(error_results[0]);
+          setError(formattedError[0].trim());
         } else {
-          throw new Error("Website response is not a string");
+          throw new Error("Invalid server response");
         }
-      } else{
-        console.log("sending home");
+      } else {
         navigate("/home");
       }
-
-    } catch (error){
-      setError("An unknown error occured, please try again!")
-      console.log(error);
+    } catch (error) {
+      setError("An unexpected error occurred. Please try again.");
+      console.error(error);
     }
-  }
+  };
 
   return (
-    <div>
-      <form>
-        <div>
-          <label htmlFor="email">Email:</label>
-          <input type="email" id="email" name="email" onChange={onChangeEmail}/>
-        </div>
-        
-        <div>
-          <label htmlFor="username">Username:</label>
-          <input type="text" id="username" name="username" onChange={onChangeUsername}/>
-        </div>
+    <form onSubmit={onSubmit}>
+      <div>
+        <label htmlFor="email">Email</label>
 
-        <div>
-           <label htmlFor="password">Password:</label>
-          <input type="text" id="password" name="password" onChange={onChangePassword} />
-        </div>
+        <input
+          type="email"
+          id="email"
+          name="email"
+          placeholder="Enter your email"
+          autoComplete="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+        />
+      </div>
 
-        <button onClick={onSubmit}>Register</button>
-      </form>
-    </div>
-  )
+      <div>
+        <label htmlFor="username">Username</label>
+
+        <input
+          type="text"
+          id="username"
+          name="username"
+          placeholder="Choose a username"
+          autoComplete="username"
+          value={username}
+          onChange={(e) => setUsername(e.target.value)}
+          required
+        />
+      </div>
+
+      <div>
+        <label htmlFor="password">Password</label>
+
+        <input
+          type="password"
+          id="password"
+          name="password"
+          placeholder="Create a password"
+          autoComplete="new-password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+        />
+      </div>
+
+      <button type="submit">Create an Account</button>
+    </form>
+  );
 }
