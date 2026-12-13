@@ -1,29 +1,62 @@
+
 import { useLocation, NavLink } from "react-router-dom";
 import { useState } from "react";
 import { LogoutButton } from "./LogoutBttm";
 
+const hideOnRoutes = ["/", "/users/login", "/users/register"];
 
+const navigationLinks = [
+  { label: "Home", path: "/home" },
+  { label: "Profile", path: "/profiles" },
+  { label: "Search", path: "/friends/search" },
+  { label: "Friends", path: "/friends", end: true },
+];
 
 export function NavBar() {
-  const loc = useLocation();
-  const [open, setOpen] = useState(false)
+  const { pathname } = useLocation();
+  const [open, setOpen] = useState(false);
 
-  const hideOnRoutes = [ "/", "/users/login", "/users/register"]; 
-  if (hideOnRoutes.includes(loc.pathname)) {return null};
+  const closeMenu = () => setOpen(false);
+
+  if (hideOnRoutes.includes(pathname)) {
+    return null;
+  }
 
   return (
     <div className="drop-container">
-      <button className="drop-button"
-      onClick={() => setOpen (!open)}>
-        ☰
+      <button
+        type="button"
+        className={`drop-button ${open ? "is-open" : ""}`}
+        onClick={() => setOpen((previous) => !previous)}
+        aria-label={open ? "Close navigation" : "Open navigation"}
+        aria-expanded={open}
+        aria-controls="navigation-menu"
+      >
+        <span />
+        <span />
+        <span />
       </button>
-    <nav className={`drop-menu ${open ? "open" : ""}`}>
-      <NavLink to="/home" onClick={() => setOpen(false)}>Home</NavLink>
-      <NavLink to="/profiles" onClick={() => setOpen(false)}>Profile</NavLink> 
-      <NavLink to="/friends/search" onClick={() => setOpen(false)}>Search</NavLink>
-      <NavLink to="/friends" end onClick={() => setOpen(false)}>Friends</NavLink>
-      <LogoutButton />
-    </nav>
+
+      <nav
+        id="navigation-menu"
+        className={`drop-menu ${open ? "open" : ""}`}
+        aria-label="Main navigation"
+      >
+        {navigationLinks.map(({ label, path, end }) => (
+          <NavLink
+            key={path}
+            to={path}
+            end={end}
+            onClick={closeMenu}
+          >
+            {label}
+          </NavLink>
+        ))}
+
+        <div className="drop-menu-divider" />
+
+        <LogoutButton />
+      </nav>
     </div>
   );
 }
