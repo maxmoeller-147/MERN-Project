@@ -1,59 +1,234 @@
+
+/* Profile Layout */
+
 .main-profile {
-  max-width: 400px;
-  margin: 80px auto 40px;
-  padding: 70px;
-  background: var(--yellow-color, #fff7d1);
-  box-shadow: 0 30px 80px rgba(0,0,0,0.25);
+  display: flex;
+  justify-content: center;
+
+  width: 100%;
+  min-height: 70vh;
+  padding: 80px 16px 32px;
+  box-sizing: border-box;
+}
+
+.profile-container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+
+  width: 100%;
+  max-width: 640px;
+  min-width: 0;
+
+  text-align: left;
+}
+
+/* Shared Profile Heading */
+
+.profile-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.profile-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+
+  color: var(--color-text-secondary);
+}
+
+.profile-heading h1 {
+  margin: 0;
+
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  letter-spacing: -0.04em;
+
+  color: var(--color-text);
+}
+
+.profile-heading p {
+  margin: 0;
+
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+}
+
+/* Profile Card */
+
+.profile-card {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+
+  padding: 24px;
+  box-sizing: border-box;
+
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+/* User Identity */
+
+.profile-identity {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+
+  padding: 16px 0;
+
   text-align: center;
 }
 
+.profile-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 
-.main-profile h1 {
-  margin-bottom: 30px;
-  font-size: 1.3rem;
+  width: 112px;
+  height: 112px;
+
+  background-color: var(--color-primary-soft);
+  border: 3px solid var(--color-primary);
+  border-radius: 50%;
+
+  font-size: 2.5rem;
+  font-weight: 600;
+  color: var(--color-text);
+
+  overflow: hidden;
+}
+
+.profile-avatar img {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+}
+
+.profile-identity h2 {
+  margin: 0;
+
+  font-size: 1.5rem;
+  font-weight: 700;
+
+  overflow-wrap: anywhere;
+}
+
+.profile-email {
+  margin: 0;
+
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+
+  overflow-wrap: anywhere;
+}
+
+/* Biography */
+
+.profile-card .user-description {
+  padding-top: 24px;
+
+  border-top: 1px solid var(--color-border);
+
+  text-align: left;
+}
+
+.profile-card .user-description h3 {
+  margin: 0 0 12px;
+
+  font-size: 1rem;
   font-weight: 600;
 }
 
+.profile-card .user-description p {
+  margin: 0;
 
-.main-profile img {
-  width: 150px;
-  height: 150px;
-  object-fit: cover;
-  border-radius: 50%;
-  border: 2px solid #000;
-  object-fit: cover;
+  font-size: 0.875rem;
+  line-height: 1.8;
+  color: var(--color-text-secondary);
 
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
+/* Edit Profile Button */
 
-.main-profile h2 {
-  font-size: 2rem;
-  margin-bottom: 20px;
+.profile-edit-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 44px;
+  padding: 12px 20px;
+  box-sizing: border-box;
+
+  background-color: var(--color-primary);
+  border-radius: var(--radius-md);
+
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text);
+
+  transition: background-color var(--transition);
 }
 
+.profile-edit-button:hover {
+  background-color: var(--color-primary-hover);
+  color: var(--color-text);
+}
 
-.user-description {
+/* Feedback */
+
+.profile-feedback {
+  margin: 0;
+  padding: 32px 16px;
+
+  background-color: var(--color-surface);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-md);
+
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
   text-align: center;
-  background: white;
-  padding: 25px;
-  border: 1px solid black;
-  border-radius: 0px;
-  margin-bottom: 40px;
 }
 
-.user-description h3 {
-  margin: 0 0 8px 0;
+.profile-error {
+  color: #b91c1c;
 }
 
-.user-description p {
-  line-height: 2;
-}
+/* Desktop Layout */
 
-
-@media (max-width: 768px) {
-
+@media (min-width: 769px) {
   .main-profile {
-    min-height: 100%;
-    padding: 45px;
+    padding: 80px 32px 40px;
+  }
+
+  .profile-card {
+    padding: 32px;
+  }
+
+  .profile-heading p {
+    font-size: 1rem;
+  }
+
+  .profile-avatar {
+    width: 136px;
+    height: 136px;
+  }
+
+  .profile-identity h2 {
+    font-size: 2rem;
+  }
+
+  .profile-card .user-description p {
+    font-size: 1rem;
   }
 }
