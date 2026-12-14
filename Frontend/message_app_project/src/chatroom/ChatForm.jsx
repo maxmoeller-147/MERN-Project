@@ -1,39 +1,64 @@
-import React, { useState  } from "react";
+
+import { useState } from "react";
 import "../styles/ChatForm.css";
 
-export default function ChatForm( { socket, roomChatId} ) {
+export default function ChatForm({
+  socket,
+  roomChatId,
+  isConnected,
+}) {
+  const [message, setMessage] = useState("");
 
-    const [message, setMessage] = useState("");
+  const handleSubmit = (e) => {
+    e.preventDefault();
 
-    const onChangeMessage = (e) => {
-        setMessage(e.target.value);
-    };
+    const content = message.trim();
 
-    const onSubmit = async (e) => {
-        e.preventDefault();
+    if (!socket?.connected || !content) return;
 
-        if (!socket || !socket.connected) {
-            console.warn("Socket not connected.");
-            return;
-        }
+    socket.emit("roomMessage", {
+      roomId: roomChatId,
+      msg: content,
+    });
 
-        if (message.trim().length === 0) return;
-
-        socket.emit("roomMessage", {
-            roomId: roomChatId,
-            msg: message,
-        });
-
-        setMessage("");
-    }
+    setMessage("");
+  };
 
   return (
     <div className="message-input-box">
-        <form id="form">
-            <input value={message} type="text" id="message" name="message" autoComplete="off" onChange={onChangeMessage}/>
-            <button onClick={onSubmit}>Send</button>
-        </form>
+      <form onSubmit={handleSubmit}>
+        <input
+          type="text"
+          id="message"
+          name="message"
+          placeholder="Write a message..."
+          aria-label="Write a message"
+          autoComplete="off"
+          value={message}
+          onChange={(e) => setMessage(e.target.value)}
+        />
+
+        <button
+          type="submit"
+          aria-label="Send message"
+          disabled={!isConnected || !message.trim()}
+        >
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m22 2-7 20-4-9-9-4Z" />
+            <path d="M22 2 11 13" />
+          </svg>
+        </button>
+      </form>
     </div>
   );
 }
-

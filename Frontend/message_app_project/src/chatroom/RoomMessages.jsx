@@ -1,62 +1,93 @@
+
+import { useEffect, useRef, useState } from "react";
 import Message from "./Message";
-import React, { useEffect, useState } from "react";
-import api from "../api";
 
-export default function RoomMessages({ socket }) {
+export default function RoomMessages({
+  socket,
+  currentUsername,
+}) {
+  const [loadedMessages, setLoadedMessages] = useState([]);
+  const messagesRef = useRef(null);
+  const shouldScrollRef = useRef(true);
 
-    const [loadedMessages, setLoadedMessages] = useState([]);
-
-    const DEFAULT_IMAGES = [
-        '/defaults/bored.png',
-        '/defaults/glee.png',
-        '/defaults/look.png',
-        '/defaults/neutral.png',
-        '/defaults/smile.png',
-        '/defaults/speed.png',
-    ];
-
-    const getRandomProfile = () => {
-        return DEFAULT_IMAGES[Math.floor(Math.random() * DEFAULT_IMAGES.length)];
+  useEffect(() => {
+    const handleRoomMessage = (message) => {
+      setLoadedMessages((previous) => [
+        ...previous,
+        message,
+      ]);
     };
 
+    const handleRestore = (messageHistory) => {
+      shouldScrollRef.current = true;
+      setLoadedMessages(messageHistory);
+    };
 
-    useEffect(() => { 
-        const handleRoomMessage = (msg) => {
+    socket.on("roomMessage", handleRoomMessage);
+    socket.on("restoreChatHistory", handleRestore);
 
-            if (msg.profilePic == null){
-                msg.profilePic = getRandomProfile();
-            }
+    return () => {
+      socket.off("roomMessage", handleRoomMessage);
+      socket.off("restoreChatHistory", handleRestore);
+    };
+  }, [socket]);
 
-            console.log(msg)
-            
-            setLoadedMessages(prevMessages => [...prevMessages, msg]);
+  useEffect(() => {
+    const container = messagesRef.current;
 
-        };
+    if (container && shouldScrollRef.current) {
+      container.scrollTop = container.scrollHeight;
+    }
+  }, [loadedMessages]);
 
-        socket.on("roomMessage", handleRoomMessage); 
+  const handleScroll = () => {
+    const container = messagesRef.current;
 
-        const handleRestore = ((messageHistory) => {
-            messageHistory.forEach(msg => {
-                handleRoomMessage(msg)
-            });
-        });
-        //Restore chat history after joining room
-        socket.on('restoreChatHistory', handleRestore);
+    if (!container) return;
 
+    const distanceFromBottom =
+      container.scrollHeight -
+      container.scrollTop -
+      container.clientHeight;
 
-        //Unmount the socket listen here
-        return () => { 
-            socket.off("roomMessage",handleRoomMessage); 
-            socket.off("restoreChatHistory", handleRestore);
-        };
-    }, [socket]); //retrigger whenever socket changes (to remount the listeners)
+    shouldScrollRef.current = distanceFromBottom < 100;
+  };
 
-    return (
-        <div className="message-container"> 
-            {loadedMessages.map((msg, index)=>(
-                <Message key={index} message={msg}/>
-            ))}
-            
+  return (
+    <div
+      className="message-container"
+      ref={messagesRef}
+      onScroll={handleScroll}
+      role="log"
+      aria-label="Conversation messages"
+      aria-live="polite"
+    >
+      {loadedMessages.length === 0 ? (
+        <div className="chat-empty">
+          <h2>Start a conversation</h2>
+
+          <p>
+            Say hello and send your first message.
+          </p>
         </div>
-    );
+      ) : (
+        <>
+          <p className="chat-history-label">
+            Beginning of conversation
+          </p>
+
+          {loadedMessages.map((message, index) => (
+            <Message
+              key={message._id || index}
+              message={message}
+              isOwnMessage={
+                Boolean(currentUsername) &&
+                message.username === currentUsername
+              }
+            />
+          ))}
+        </>
+      )}
+    </div>
+  );
 }

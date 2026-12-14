@@ -1,0 +1,153 @@
+
+/* Chat Layout */
+
+.chat-page {
+  display: flex;
+  justify-content: center;
+
+  width: 100%;
+  padding: 72px 0 16px;
+  box-sizing: border-box;
+}
+
+.chat-shell {
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+  max-width: 960px;
+  height: calc(100dvh - 150px);
+  min-height: 320px;
+  min-width: 0;
+
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+
+  overflow: hidden;
+  text-align: left;
+}
+
+/* Chat Header */
+
+.chat-header {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 12px;
+
+  padding: 16px;
+
+  background-color: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.chat-back-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  width: 36px;
+  height: 36px;
+
+  border-radius: var(--radius-sm);
+  color: var(--color-text-secondary);
+
+  transition: background-color var(--transition);
+}
+
+.chat-back-button:hover {
+  background-color: var(--color-background);
+  color: var(--color-text);
+}
+
+.chat-header-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  width: 44px;
+  height: 44px;
+
+  background-color: var(--color-primary-soft);
+  border-radius: 50%;
+
+  color: var(--color-text);
+}
+
+.chat-header-details {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  min-width: 0;
+}
+
+.chat-header-details h1 {
+  margin: 0;
+
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/* Connection Status */
+
+.chat-connection-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+}
+
+.chat-status-dot {
+  width: 7px;
+  height: 7px;
+
+  background-color: #d97706;
+  border-radius: 50%;
+}
+
+.chat-connection-status--active .chat-status-dot {
+  background-color: #16a34a;
+}
+
+/* Loading State */
+
+.chat-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+
+  padding: 24px;
+
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+}
+
+/* Desktop Layout */
+
+@media (min-width: 769px) {
+  .chat-page {
+    padding: 80px 24px 24px;
+  }
+
+  .chat-shell {
+    height: calc(100dvh - 210px);
+    max-height: 900px;
+  }
+
+  .chat-header {
+    padding: 20px 24px;
+  }
+
+  .chat-header-details h1 {
+    font-size: 1.125rem;
+  }
+}
