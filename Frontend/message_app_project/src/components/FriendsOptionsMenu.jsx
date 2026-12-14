@@ -1,68 +1,109 @@
+
 import { useState } from "react";
-import api from "../api";
 import { useNavigate } from "react-router";
+import api from "../api";
 
-
-
-export function FriendOptionsMenu ({ friend }) {
+export function FriendOptionsMenu({ friend, onClose }) {
   const navigate = useNavigate();
-  const [roomId, setRoomId] = useState("")
+
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState("");
+
   const handleUnfriend = async () => {
-    if (!confirm("Do you want to delete this user from your friends list?"))
-      return;
-    
+    const confirmed = window.confirm(
+      "Do you want to remove this connection?"
+    );
+
+    if (!confirmed) return;
+
+    setIsSubmitting(true);
+    setError("");
 
     try {
-    await api.delete(`/connection/${friend.connectionId}`).then((response) => {
-      })
-      alert("Friend Deleted");
+      const response = await api.delete(
+        `/connection/${friend.connectionId}`
+      );
+
+      if (response.data?.error) {
+        throw new Error("Unable to remove connection");
+      }
+
+      onClose();
       window.location.reload();
-    } catch (err) {
-      console.error(err);
-      alert("An error has ocurred")
+    } catch (error) {
+      setError("Unable to remove connection. Please try again.");
+      console.error(error);
+    } finally {
+      setIsSubmitting(false);
     }
-};
+  };
 
   const joinRoom = async () => {
+    setIsSubmitting(true);
+    setError("");
+
     try {
-      await api.post("rooms",{
+      const response = await api.post("rooms", {
         name: "New Room Chat",
         participants: [friend._id],
-        type: "DIRECT"
-      }).then((response) => {
-        setRoomId(response.data._id);
-        navigate(`/rooms/${response.data._id}`);
-      })
-      
+        type: "DIRECT",
+      });
 
-    } catch(err) {
-      console.error(err);
-      alert("An error has ocurred");
+      if (!response.data?._id || response.data?.error) {
+        throw new Error("Unable to open conversation");
+      }
+
+      onClose();
+      navigate(`/rooms/${response.data._id}`);
+    } catch (error) {
+      setError("Unable to open conversation. Please try again.");
+      console.error(error);
+    } finally {
+      setIsSubmitting(false);
     }
-  }
+  };
 
-return (
-  <div className="drop-options">
-    
-    <button onClick={() => navigate(`/profiles/${friend._id}`) }>
-        View Profile
-    </button>
+  return (
+    <div className="drop-options">
+      <button
+        type="button"
+        disabled={isSubmitting}
+        onClick={() => navigate(`/profiles/${friend._id}`)}
+      >
+        View profile
+      </button>
 
-    <button onClick={ joinRoom }>
-        Send Message
-    </button>
+      <button
+        type="button"
+        disabled={isSubmitting}
+        onClick={joinRoom}
+      >
+        Send message
+      </button>
 
-    <button onClick={handleUnfriend}>
-        Delete Friend
-    </button>
+      <button
+        type="button"
+        className="friend-remove-button"
+        disabled={isSubmitting}
+        onClick={handleUnfriend}
+      >
+        Remove connection
+      </button>
 
-  </div>
-);
+      {isSubmitting && (
+        <p className="friend-action-feedback" role="status">
+          Please wait...
+        </p>
+      )}
+
+      {error && (
+        <p className="friend-action-error" role="alert">
+          {error}
+        </p>
+      )}
+    </div>
+  );
 }
-
-
-
-
 
 
 

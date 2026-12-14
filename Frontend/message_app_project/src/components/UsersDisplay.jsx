@@ -1,37 +1,78 @@
-import { useState } from "react"
-import api from "../api"
 
-export function UserDisplay({ username, userId, isConnected }) {
+import { useState } from "react";
+import api from "../api";
 
-  const [buttonText, setButtonText] = useState("Connect")
-  const [isDisable, setIsDisable] = useState(false)
-  
+export function UserDisplay({
+  username,
+  userId,
+  connectionStatus,
+  onRequestSent,
+}) {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState("");
+
   const createConnection = async () => {
-    await api.post("/connection", {
-      friendId: userId,
-      connectionStatus: "PENDING"
-    }).then((response) => {
-      if (!response.data.error) {
-        alert("Request sent!");
+    setIsSubmitting(true);
+    setError("");
+
+    try {
+      const response = await api.post("/connection", {
+        friendId: userId,
+        connectionStatus: "PENDING",
+      });
+
+      if (response.data.error) {
+        throw new Error("Connection request failed");
       }
-    })
+
+      onRequestSent(userId);
+    } catch (error) {
+      setError("Unable to send request. Please try again.");
+      console.error(error);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
-  const handleClick = () => {
-    setButtonText("Connected");
-    setIsDisable(true);
-  };
+  const hasConnection = Boolean(connectionStatus);
 
-  return(
-    <div className="user-row">
-      <span className="user-name">
-        <p>{username}</p>
-        
-      </span>
-    {(isConnected === false) && <button className="connected" onClick={() => {createConnection(); handleClick()}} disabled={isDisable}>{buttonText}</button>}
-    {(isConnected === true) && <p>Connected</p>}
+  const statusLabel =
+    connectionStatus === "PENDING"
+      ? "Pending"
+      : "Connected";
 
-    </div>
+  return (
+    <article className="user-row">
+      <div className="user-row-content">
+        <div className="user-info">
+          <div className="user-avatar" aria-hidden="true">
+            {username.charAt(0).toUpperCase()}
+          </div>
 
-  )
+          <span className="user-name">{username}</span>
+        </div>
+
+        {hasConnection ? (
+          <span className="user-status">
+            {statusLabel}
+          </span>
+        ) : (
+          <button
+            type="button"
+            className="user-connect-button"
+            onClick={createConnection}
+            disabled={isSubmitting}
+          >
+            {isSubmitting ? "Sending..." : "Connect"}
+          </button>
+        )}
+      </div>
+
+      {error && (
+        <p className="user-error" role="alert">
+          {error}
+        </p>
+      )}
+    </article>
+  );
 }
