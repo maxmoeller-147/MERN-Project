@@ -1,14 +1,53 @@
+
+import { useEffect, useState } from "react";
 import { RoomList } from "../components/RoomList";
-import "../styles/HomePage.css"
+import api from "../api";
+import "../styles/HomePage.css";
 
-<RoomList />
+export function Homepage() {
+  const [username, setUsername] = useState("");
 
-export function Homepage(){
-	return <main>
-				<h1>Welcome to the homepage!</h1>
-				<RoomList />
-			</main>
-			
+  useEffect(() => {
+    let isActive = true;
+
+    const fetchCurrentUser = async () => {
+      try {
+        const response = await api.get("/users/me");
+
+        if (isActive) {
+          setUsername(response.data?.username || "");
+        }
+      } catch (error) {
+        console.error("Unable to load current user:", error);
+      }
+    };
+
+    fetchCurrentUser();
+
+    return () => {
+      isActive = false;
+    };
+  }, []);
+
+  return (
+    <main className="home-page">
+      <div className="home-container">
+        <header className="home-heading">
+          <span className="home-label">
+            YOUR WORKSPACE
+          </span>
+
+          <h1>
+            Welcome back{username ? `, ${username}` : ""}.
+          </h1>
+
+          <p>
+            Stay connected with the people that matter.
+          </p>
+        </header>
+
+        <RoomList />
+      </div>
+    </main>
+  );
 }
-
-
