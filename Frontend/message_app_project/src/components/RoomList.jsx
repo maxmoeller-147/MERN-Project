@@ -3,6 +3,27 @@ import { useContext, useState } from "react";
 import { Link } from "react-router-dom";
 import { RoomDataContext } from "../Contexts/RoomDataContext";
 import ConversationAvatar from "./ConversationAvatar";
+import { formatMessageTime } from "../utils/formatMessageTime";
+
+function getMessagePreview(room) {
+  const message = room.lastMessage;
+
+  if (!message) {
+    return "Start a conversation";
+  }
+
+  const content = message.content || "Message";
+
+  if (message.isOwnMessage) {
+    return `You: ${content}`;
+  }
+
+  if (room.type === "GROUP") {
+    return `${message.senderName || "Unknown user"}: ${content}`;
+  }
+
+  return content;
+}
 
 export function RoomList() {
   const { rooms, isLoading, error } = useContext(RoomDataContext);
@@ -19,6 +40,7 @@ export function RoomList() {
       className="conversations-card"
       aria-labelledby="conversations-title"
     >
+      {/* Conversations header */}
       <header className="conversations-header">
         <div>
           <h2 id="conversations-title">Messages</h2>
@@ -52,6 +74,7 @@ export function RoomList() {
         </Link>
       </header>
 
+      {/* Search conversations */}
       <div className="conversation-search">
         <svg
           width="20"
@@ -78,12 +101,19 @@ export function RoomList() {
         />
       </div>
 
+      {/* Conversation states */}
       {isLoading ? (
-        <div className="conversations-feedback" role="status">
+        <div
+          className="conversations-feedback"
+          role="status"
+        >
           Loading conversations...
         </div>
       ) : error ? (
-        <div className="conversations-feedback" role="alert">
+        <div
+          className="conversations-feedback"
+          role="alert"
+        >
           {error}
         </div>
       ) : rooms.length === 0 ? (
@@ -98,13 +128,17 @@ export function RoomList() {
             Find your friends and start your first conversation.
           </p>
 
-          <Link to="/friends/search" className="new-chat-button">
+          <Link
+            to="/friends/search"
+            className="new-chat-button"
+          >
             Find friends
           </Link>
         </div>
       ) : filteredRooms.length === 0 ? (
         <div className="conversations-empty">
           <h3>No matching conversations</h3>
+
           <p>Try searching for a different name.</p>
 
           <button
@@ -116,14 +150,14 @@ export function RoomList() {
           </button>
         </div>
       ) : (
+        /* Conversation list */
         <ul className="rooms-list">
           {filteredRooms.map((room) => (
             <li key={room._id}>
-                <Link
-                  to={`/rooms/${room._id}`}
-                  className="conversation-item"
-                >
-                  
+              <Link
+                to={`/rooms/${room._id}`}
+                className="conversation-item"
+              >
                 <ConversationAvatar
                   name={room.name}
                   image={room.image}
@@ -132,14 +166,31 @@ export function RoomList() {
                 />
 
                 <div className="conversation-details">
-                  <h3>{room.name || "Conversation"}</h3>
+                  <div className="conversation-title-row">
+                    <h3>
+                      {room.name || "Conversation"}
+                    </h3>
 
-                  <p>
-                    {room.type === "DIRECT"
-                      ? "Direct conversation"
-                      : room.type === "GROUP"
-                        ? "Group conversation"
-                        : "Conversation"}
+                    {room.lastMessage?.createdAt && (
+                      <time
+                        className="conversation-time"
+                        dateTime={room.lastMessage.createdAt}
+                      >
+                        {formatMessageTime(
+                          room.lastMessage.createdAt
+                        )}
+                      </time>
+                    )}
+                  </div>
+
+                  <p
+                    className={`conversation-preview ${
+                      !room.lastMessage
+                        ? "conversation-preview--empty"
+                        : ""
+                    }`}
+                  >
+                    {getMessagePreview(room)}
                   </p>
                 </div>
 
@@ -179,7 +230,8 @@ function ChatIcon() {
       strokeLinejoin="round"
       aria-hidden="true"
     >
-      <path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8
+      <path
+        d="M21 11.5a8.4 8.4 0 0 1-.9 3.8
         8.5 8.5 0 0 1-7.6 4.7
         8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7
         a8.4 8.4 0 0 1-.9-3.8

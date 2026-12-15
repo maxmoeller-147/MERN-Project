@@ -29,6 +29,12 @@ let MessageSchema = new mongoose.Schema(
 { timestamps: true }
 )
 
+MessageSchema.index({
+  roomId: 1,
+  createdAt: -1,
+  _id: -1,
+});
+
 const MessageModel = mongoose.model("Message", MessageSchema);
 
 module.exports = {

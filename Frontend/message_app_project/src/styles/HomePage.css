@@ -271,3 +271,55 @@
     font-size: 0.875rem;
   }
 }
+
+
+/* Conversation message previews */
+
+.conversation-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+.conversation-title-row h3 {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.conversation-time {
+  flex-shrink: 0;
+  color: var(--color-text-secondary);
+  font-size: 0.6875rem;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.conversation-details .conversation-preview {
+  display: block;
+  margin: 6px 0 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-text-secondary);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+.conversation-preview--empty {
+  font-style: italic;
+}
+
+@media (min-width: 769px) {
+  .conversation-time {
+    font-size: 0.75rem;
+  }
+
+  .conversation-details .conversation-preview {
+    font-size: 0.875rem;
+  }
+}
