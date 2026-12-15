@@ -41,6 +41,7 @@ export default function RoomChatPage() {
     const newSocket = io("http://localhost:3000", {
       withCredentials: true,
       autoConnect: false,
+      transports: ["websocket"],
     });
 
     const handleConnect = () => {

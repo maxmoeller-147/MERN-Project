@@ -1,13 +1,11 @@
 const PORT = process.env.PORT || 3000;
-const HOST = process.env.HOST || 'localhost';
-const { dbConnect } = require("./database/connectionManager.js");
-const { app } = require("./server.js");
 
-// DATABASE CONNECTION
+const { dbConnect } = require("./database/connectionManager.js");
+const { server } = require("./server.js");
+
+// Connect to the database before starting the HTTP server
 dbConnect().then(() => {
-    // EXPRESS SERVER ACTIVATION
-  app.listen(PORT, () => {
-    console.log("The server is running in port:" + PORT);
+  server.listen(PORT, () => {
+    console.log(`The server is running on port: ${PORT}`);
   });
 });
-
