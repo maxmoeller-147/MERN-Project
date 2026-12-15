@@ -1,6 +1,7 @@
 
 const { RoomChatModel } = require("../database/entities/RoomChat");
 const { UserModel } = require("../database/entities/User");
+const { ProfileModel } = require("../database/entities/Profile");
 
 async function viewAllRooms(request, response, next) {
   try {
@@ -24,11 +25,43 @@ async function viewAllRooms(request, response, next) {
       .lean()
       .exec();
 
-    const formattedRooms = rooms.map((room) => {
-      const otherParticipant = room.participants.find(
+    const getOtherParticipant = (room) =>
+      room.participants.find(
         (participant) =>
+          participant &&
           String(participant._id) !== String(requestUserId)
       );
+
+    // Collect direct conversation participant IDs
+    const participantIds = rooms
+      .filter((room) => room.type === "DIRECT")
+      .map((room) => getOtherParticipant(room)?._id)
+      .filter(Boolean);
+
+    // Fetch participant profiles in a single query
+    const profiles = await ProfileModel.find({
+      userId: { $in: participantIds },
+    })
+      .select("userId image")
+      .lean()
+      .exec();
+
+    const profileMap = new Map(
+      profiles.map((profile) => [
+        String(profile.userId),
+        profile,
+      ])
+    );
+
+    const formattedRooms = rooms.map((room) => {
+      const otherParticipant =
+        room.type === "DIRECT"
+          ? getOtherParticipant(room)
+          : null;
+
+      const profile = otherParticipant
+        ? profileMap.get(String(otherParticipant._id))
+        : null;
 
       return {
         _id: room._id,
@@ -37,6 +70,10 @@ async function viewAllRooms(request, response, next) {
             ? otherParticipant?.username || "Unknown user"
             : room.name || "Group conversation",
         type: room.type,
+        image:
+          typeof profile?.image === "string"
+            ? profile.image
+            : null,
       };
     });
 

@@ -2,6 +2,7 @@
 import { useContext, useState } from "react";
 import { Link } from "react-router-dom";
 import { RoomDataContext } from "../Contexts/RoomDataContext";
+import ConversationAvatar from "./ConversationAvatar";
 
 export function RoomList() {
   const { rooms, isLoading, error } = useContext(RoomDataContext);
@@ -118,19 +119,17 @@ export function RoomList() {
         <ul className="rooms-list">
           {filteredRooms.map((room) => (
             <li key={room._id}>
-              <Link
-                to={`/rooms/${room._id}`}
-                className="conversation-item"
-              >
-                <div className="conversation-avatar" aria-hidden="true">
-                  {room.type === "DIRECT" ? (
-                    <span>
-                      {room.name?.charAt(0).toUpperCase() || "?"}
-                    </span>
-                  ) : (
-                    <ChatIcon />
-                  )}
-                </div>
+                <Link
+                  to={`/rooms/${room._id}`}
+                  className="conversation-item"
+                >
+                  
+                <ConversationAvatar
+                  name={room.name}
+                  image={room.image}
+                  type={room.type}
+                  className="conversation-avatar"
+                />
 
                 <div className="conversation-details">
                   <h3>{room.name || "Conversation"}</h3>

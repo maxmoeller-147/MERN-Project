@@ -63,20 +63,6 @@
   color: var(--color-text);
 }
 
-.chat-header-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-
-  width: 44px;
-  height: 44px;
-
-  background-color: var(--color-primary-soft);
-  border-radius: 50%;
-
-  color: var(--color-text);
-}
 
 .chat-header-details {
   display: flex;
@@ -150,4 +136,17 @@
   .chat-header-details h1 {
     font-size: 1.125rem;
   }
+}
+
+/* Mobile Layout */
+
+.chat-header-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.chat-header-details h1 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

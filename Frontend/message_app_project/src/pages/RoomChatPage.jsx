@@ -7,6 +7,7 @@ import api from "../api";
 import ChatForm from "../chatroom/ChatForm";
 import UserJoiningRoom from "../chatroom/UserJoiningRoom";
 import RoomMessages from "../chatroom/RoomMessages";
+import ConversationAvatar from "../components/ConversationAvatar";
 
 import "../styles/RoomChatPage.css";
 
@@ -17,21 +18,67 @@ export default function RoomChatPage() {
   const [socket, setSocket] = useState(null);
   const [isConnected, setIsConnected] = useState(false);
   const [currentUsername, setCurrentUsername] = useState("");
+  const [conversation, setConversation] = useState(null);
 
+  // Fetch the authenticated user
   useEffect(() => {
+    let isActive = true;
+
     const fetchCurrentUser = async () => {
       try {
         const response = await api.get("/users/me");
 
-        setCurrentUsername(response.data?.username || "");
+        if (isActive) {
+          setCurrentUsername(response.data?.username || "");
+        }
       } catch (error) {
         console.error("Unable to load current user:", error);
       }
     };
 
     fetchCurrentUser();
+
+    return () => {
+      isActive = false;
+    };
   }, []);
 
+  // Fetch conversation details
+  useEffect(() => {
+    let isActive = true;
+
+    setConversation(null);
+
+    const fetchConversation = async () => {
+      try {
+        const response = await api.get("/rooms");
+
+        if (!Array.isArray(response.data)) {
+          throw new Error("Invalid room list");
+        }
+
+        const currentRoom = response.data.find(
+          (room) => String(room._id) === String(roomChatId)
+        );
+
+        if (isActive) {
+          setConversation(currentRoom || null);
+        }
+      } catch (error) {
+        console.error("Unable to load conversation:", error);
+      }
+    };
+
+    if (roomChatId) {
+      fetchConversation();
+    }
+
+    return () => {
+      isActive = false;
+    };
+  }, [roomChatId]);
+
+  // Initialize the socket connection
   useEffect(() => {
     if (!roomChatId) {
       navigate("/404");
@@ -75,6 +122,8 @@ export default function RoomChatPage() {
   return (
     <main className="chat-page">
       <section className="chat-shell">
+
+        {/* Conversation header */}
         <header className="chat-header">
           <Link
             to="/home"
@@ -97,34 +146,22 @@ export default function RoomChatPage() {
             </svg>
           </Link>
 
-          <div className="chat-header-icon" aria-hidden="true">
-            <svg
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8
-                8.5 8.5 0 0 1-7.6 4.7
-                8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7
-                a8.4 8.4 0 0 1-.9-3.8
-                8.5 8.5 0 0 1 4.7-7.6
-                8.4 8.4 0 0 1 3.8-.9h.5
-                a8.5 8.5 0 0 1 8 8z"
-              />
-            </svg>
-          </div>
+          <ConversationAvatar
+            name={conversation?.name}
+            image={conversation?.image}
+            type={conversation?.type}
+          />
 
           <div className="chat-header-details">
-            <h1>Conversation</h1>
+            <h1>
+              {conversation?.name || "Conversation"}
+            </h1>
 
             <span
               className={`chat-connection-status ${
-                isConnected ? "chat-connection-status--active" : ""
+                isConnected
+                  ? "chat-connection-status--active"
+                  : ""
               }`}
               role="status"
             >
@@ -135,6 +172,7 @@ export default function RoomChatPage() {
           </div>
         </header>
 
+        {/* Conversation messages and composer */}
         {socket ? (
           <>
             <RoomMessages
